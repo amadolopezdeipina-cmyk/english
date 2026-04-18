@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Job Interview Simulator - 4th Year Secondary</title>
+<style>
+  :root{
+    --bg1:#0f172a; --bg2:#1d4ed8; --bg3:#0ea5e9; --card:rgba(255,255,255,.10);
+    --line:rgba(255,255,255,.18); --text:#eef6ff; --muted:#d9e6ff; --good:#22c55e;
+    --warn:#f59e0b; --bad:#ef4444; --accent:#93c5fd;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--text);
+    background:linear-gradient(135deg,var(--bg1),var(--bg2),var(--bg3));min-height:100vh}
+  .wrap{max-width:1400px;margin:0 auto;padding:18px}
+  .hero,.card{background:var(--card);border:1px solid var(--line);border-radius:22px;backdrop-filter:blur(10px);box-shadow:0 18px 40px rgba(0,0,0,.25)}
+  .hero{padding:24px;margin-bottom:18px;position:relative;overflow:hidden}
+  .hero::after{content:"INTERVIEW";position:absolute;right:16px;top:10px;font-size:60px;font-weight:900;color:rgba(255,255,255,.08)}
+  h1,h2,h3{margin:0 0 10px}
+  p{line-height:1.5}
+  .muted{color:var(--muted)}
+  .pill{display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.14);margin:6px 8px 0 0;font-size:12px;font-weight:bold}
+  .layout{display:grid;grid-template-columns:360px 1fr;gap:18px}
+  .card{padding:16px}
+  label{display:block;margin:10px 0 6px;font-weight:bold}
+  select,input,textarea{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#0f2344;color:var(--text);font-size:14px}
+  textarea{min-height:140px;resize:vertical}
+  button{border:none;border-radius:14px;padding:11px 15px;cursor:pointer;font-weight:bold;color:white;background:linear-gradient(135deg,#a78bfa,#60a5fa);box-shadow:0 8px 20px rgba(96,165,250,.22);margin:6px 8px 0 0}
+  button.secondary{background:rgba(255,255,255,.12);border:1px solid var(--line);box-shadow:none}
+  button:disabled{opacity:.55;cursor:not-allowed}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .mini,.panel,.feedback,.rubricBox,.history,.tips{background:#102345;border:1px solid rgba(255,255,255,.10);border-radius:18px;padding:14px}
+  .big{font-size:28px;font-weight:bold}
+  .small{font-size:13px;color:var(--muted)}
+  .good{color:var(--good)} .warn{color:var(--warn)} .bad{color:var(--bad)}
+  .questionBox{font-size:20px;font-weight:bold;line-height:1.4;padding:18px;border-radius:18px;background:#16315f;border:1px solid rgba(255,255,255,.12)}
+  .tag{display:inline-block;padding:4px 8px;border-radius:999px;background:rgba(255,255,255,.12);font-size:12px;margin:4px 6px 0 0}
+  .listItem{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);margin:8px 0}
+  .answerCard{padding:12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);margin:10px 0}
+  .scoreBar{height:12px;background:rgba(255,255,255,.12);border-radius:999px;overflow:hidden}
+  .scoreFill{height:100%;background:linear-gradient(90deg,#22c55e,#f59e0b,#ef4444);transform-origin:left center}
+  .rubricBox table{width:100%;border-collapse:collapse;font-size:13px}
+  .rubricBox td,.rubricBox th{border:1px solid rgba(255,255,255,.10);padding:8px;vertical-align:top}
+  .rubricBox th{background:#16315f}
+  .finalDecision{padding:16px;border-radius:18px;font-size:18px;font-weight:bold}
+  .yes{background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.55)}
+  .maybe{background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.55)}
+  .no{background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.55)}
+  @media (max-width:1100px){.layout{grid-template-columns:1fr}.grid2,.grid3{grid-template-columns:1fr}.hero::after{font-size:40px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>English Job Interview Simulator - 4th Year Secondary</h1>
+    <p class="muted">English job interview simulation for 4th year secondary students. The company asks questions in English, the student answers in writing or by voice, and at the end the system evaluates whether the candidate’s English level is good enough to be hired for a simple position.</p>
+    <div>
+      <span class="pill">Listening / Reading</span>
+      <span class="pill">Speaking / Writing</span>
+      <span class="pill">Formal interview English</span>
+      <span class="pill">Future jobs</span>
+      <span class="pill">Self-assessment</span>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="card">
+      <h2>1. Setup</h2>
+      <label>Company</label>
+      <select id="company">
+        <option value="tech">BrightTech Store</option>
+        <option value="hotel">GreenWave Hotel</option>
+        <option value="sports">ActiveZone Sports Camp</option>
+        <option value="charity">Helping Hands Charity Shop</option>
+      </select>
+
+      <label>Position</label>
+      <select id="job"></select>
+
+      <label>Candidate name</label>
+      <input id="studentName" placeholder="Write your name" value="Alex" />
+
+      <label>Difficulty level</label>
+      <select id="difficulty">
+        <option value="easy">Basic</option>
+        <option value="medium" selected>Medium</option>
+      </select>
+
+      <div style="margin-top:14px">
+        <button onclick="startInterview()">Start interview</button>
+        <button class="secondary" onclick="resetAll()">Reset</button>
+      </div>
+
+      <div class="feedback" style="margin-top:14px">
+        <b>How it works</b>
+        <ol>
+          <li>Read or listen to the question.</li>
+          <li>Answer in English.</li>
+          <li>You can use the microphone if your browser supports it.</li>
+          <li>Get feedback after each answer.</li>
+          <li>At the end, the company decides: hire / maybe / not yet.</li>
+        </ol>
+      </div>
+
+      <div class="tips" style="margin-top:14px">
+        <b>Useful expressions</b><br>
+        <span class="tag">I am responsible</span>
+        <span class="tag">I am hard-working</span>
+        <span class="tag">I enjoy helping people</span>
+        <span class="tag">I would like to work here</span>
+        <span class="tag">I can learn quickly</span>
+        <span class="tag">My teacher said that...</span>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-rows:auto auto auto 1fr;gap:18px;">
+      <div class="card">
+        <h2>2. Interview status</h2>
+        <div class="grid3">
+          <div class="mini"><div class="small">Question</div><div class="big" id="qNum">0 / 0</div></div>
+          <div class="mini"><div class="small">Score</div><div class="big" id="scoreNow">0</div></div>
+          <div class="mini"><div class="small">Estimated level</div><div class="big" id="levelNow">-</div></div>
+        </div>
+        <div style="margin-top:12px" class="scoreBar"><div id="progressBar" class="scoreFill" style="width:0%"></div></div>
+      </div>
+
+      <div class="card">
+        <h2>3. Company question</h2>
+        <div id="questionBox" class="questionBox">Pulsa “Start interview”.</div>
+        <div class="small" style="margin-top:8px">Spoken mode: you can listen to the question and, if your browser supports it, dictate your answer using the microphone.</div>
+        <div style="margin-top:10px">
+          <button class="secondary" onclick="speakQuestion()">🔊 Listen to question</button>
+          <button class="secondary" id="micBtn" onclick="toggleRecognition()">🎤 Answer by voice</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>4. Your answer</h2>
+        <textarea id="answer" placeholder="Write your answer in English..."></textarea>
+        <div style="margin-top:10px">
+          <button id="submitBtn" onclick="submitAnswer()" disabled>Submit answer</button>
+          <button class="secondary" onclick="giveModelHint()">Hint</button>
+          <button class="secondary" onclick="repeatQuestionText()">Show question again</button>
+        </div>
+        <div id="instantFeedback" class="feedback" style="margin-top:12px">Your answer evaluation will appear here.</div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <h2>5. Answer history</h2>
+          <div id="history" class="history">There are no answers yet.</div>
+        </div>
+
+        <div class="card">
+          <h2>6. Final evaluation</h2>
+          <div class="rubricBox">
+            <table>
+              <tr><th>Item</th><th>What is assessed</th></tr>
+              <tr><td>Comprehension</td><td>Whether the student answers the actual question.</td></tr>
+              <tr><td>Basic accuracy</td><td>Correct simple structures appropriate for 4th year secondary.</td></tr>
+              <tr><td>Vocabulary</td><td>Words related to jobs, skills and motivation.</td></tr>
+              <tr><td>Length</td><td>Sufficiently developed answers.</td></tr>
+              <tr><td>Politeness</td><td>Appropriate and respectful language.</td></tr>
+              <tr><td>Reported speech</td><td>In one question, the student must explain what another person said.</td></tr>
+            </table>
+          </div>
+          <div id="finalDecision" class="feedback" style="margin-top:12px">Complete the interview to get the final decision.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const companyData = {
+  tech: {
+    name: "BrightTech Store",
+    jobs: ["shop assistant", "junior tech helper"],
+    intro: "You are applying for a job in a technology shop.",
+    questions: [
+      {q:"Good morning. Can you introduce yourself, please?", intent:["name","age","student","live"]},
+      {q:"Why would you like to work at BrightTech Store?", intent:["why","work","technology","learn","job"]},
+      {q:"What skills do you have that are useful for this job?", intent:["skills","responsible","friendly","organised","help"]},
+      {q:"A customer does not understand a device. What would you do?", intent:["help","explain","patient","show","customer"]},
+      {q:"What did your teacher or your family say about you? Use reported speech.", intent:["said","told","suggested","reported"]}
+    ]
+  },
+  hotel: {
+    name: "GreenWave Hotel",
+    jobs: ["reception assistant", "hotel helper"],
+    intro: "You are applying for a job in a hotel.",
+    questions: [
+      {q:"Hello. Please introduce yourself.", intent:["name","student","age"]},
+      {q:"Why do you want to work in a hotel?", intent:["why","work","people","languages","hotel"]},
+      {q:"What personal qualities are important for this job?", intent:["friendly","polite","responsible","organised"]},
+      {q:"A guest has a problem with the room. What would you say or do?", intent:["sorry","help","solve","guest"]},
+      {q:"What did your parents or teacher say about your strengths? Use reported speech.", intent:["said","told","suggested","reported"]}
+    ]
+  },
+  sports: {
+    name: "ActiveZone Sports Camp",
+    jobs: ["sports camp monitor", "activity assistant"],
+    intro: "You are applying for a job at a sports camp.",
+    questions: [
+      {q:"Hi! Tell us about yourself.", intent:["name","student","sport","active"]},
+      {q:"Why do you want to work in our sports camp?", intent:["why","sport","children","team","energy"]},
+      {q:"What skills can you offer?", intent:["leadership","active","friendly","responsible","teamwork"]},
+      {q:"A child feels sad and does not want to join the activity. What would you do?", intent:["help","listen","encourage","support"]},
+      {q:"What did your PE teacher or family say about you? Use reported speech.", intent:["said","told","suggested","reported"]}
+    ]
+  },
+  charity: {
+    name: "Helping Hands Charity Shop",
+    jobs: ["shop volunteer", "charity assistant"],
+    intro: "You are applying for a volunteer job in a charity shop.",
+    questions: [
+      {q:"Please introduce yourself.", intent:["name","student","help"]},
+      {q:"Why would you like to help in this charity shop?", intent:["why","help","people","community","charity"]},
+      {q:"What strengths do you have for this role?", intent:["kind","responsible","organised","friendly"]},
+      {q:"A customer is confused and needs support. What would you do?", intent:["help","explain","listen","customer"]},
+      {q:"What did another person say about your personality? Use reported speech.", intent:["said","told","suggested","reported"]}
+    ]
+  }
+};
+
+const levelBands = [
+  {min: 85, label: 'Very good level for 4th year secondary'},
+  {min: 70, label: 'Good English level'},
+  {min: 55, label: 'Sufficient level, but it can improve'},
+  {min: 0, label: 'Still not enough yet'}
+];
+
+let currentCompany = 'tech';
+let questions = [];
+let currentIndex = 0;
+let totalScore = 0;
+let answersLog = [];
+let recognition = null;
+let listening = false;
+
+function populateJobs(){
+  const company = document.getElementById('company').value;
+  const jobSel = document.getElementById('job');
+  jobSel.innerHTML = '';
+  companyData[company].jobs.forEach(j=>{
+    const op = document.createElement('option');
+    op.value = j; op.textContent = j; jobSel.appendChild(op);
+  });
+}
+
+document.getElementById('company').addEventListener('change', populateJobs);
+populateJobs();
+
+function startInterview(){
+  currentCompany = document.getElementById('company').value;
+  questions = companyData[currentCompany].questions;
+  currentIndex = 0;
+  totalScore = 0;
+  answersLog = [];
+  document.getElementById('submitBtn').disabled = false;
+  document.getElementById('history').innerHTML = '';
+  document.getElementById('finalDecision').innerHTML = 'Interview in progress...';
+  document.getElementById('instantFeedback').innerHTML = `<b>${companyData[currentCompany].intro}</b><br>Job: <b>${document.getElementById('job').value}</b>`;
+  showQuestion();
+}
+
+function showQuestion(){
+  if(currentIndex >= questions.length){
+    finishInterview();
+    return;
+  }
+  document.getElementById('qNum').textContent = `${currentIndex+1} / ${questions.length}`;
+  document.getElementById('questionBox').textContent = questions[currentIndex].q;
+  document.getElementById('answer').value = '';
+  document.getElementById('progressBar').style.width = `${(currentIndex/questions.length)*100}%`;
+}
+
+function speakQuestion(){
+  const text = document.getElementById('questionBox').textContent;
+  if('speechSynthesis' in window){
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'en-GB';
+    utter.rate = 0.95;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utter);
+  } else {
+    alert('Your browser does not support text-to-speech.');
+  }
+}
+
+function toggleRecognition(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){
+    alert('Your browser does not support speech recognition. Try Chrome or Edge.');
+    return;
+  }
+  if(!recognition){
+    recognition = new SR();
+    recognition.lang = 'en-GB';
+    recognition.interimResults = true;
+    recognition.continuous = false;
+    recognition.onresult = (event)=>{
+      let text = '';
+      for(let i=event.resultIndex;i<event.results.length;i++) text += event.results[i][0].transcript + ' ';
+      document.getElementById('answer').value = text.trim();
+    };
+    recognition.onend = ()=>{
+      listening = false;
+      document.getElementById('micBtn').textContent = '🎤 Answer by voice';
+    };
+  }
+  if(!listening){
+    recognition.start();
+    listening = true;
+    document.getElementById('micBtn').textContent = '⏹️ Stop recording';
+  } else {
+    recognition.stop();
+  }
+}
+
+function normalize(text){
+  return text.toLowerCase().replace(/[^a-z'\s]/g,' ').replace(/\s+/g,' ').trim();
+}
+
+function countMatches(text, words){
+  let c = 0;
+  for(const w of words){ if(text.includes(w)) c++; }
+  return c;
+}
+
+function giveModelHint(){
+  if(currentIndex >= questions.length) return;
+  const q = questions[currentIndex].q;
+  let hint = 'Use 2 to 4 complete sentences in English.';
+  if(q.includes('introduce')) hint = 'Example structure: My name is..., I am ... years old, I am a student, and I am interested in...';
+  else if(q.includes('Why')) hint = 'Explain motivation: I would like to work here because..., I enjoy..., I can learn...';
+  else if(q.includes('skills') || q.includes('qualities') || q.includes('strengths')) hint = 'Use adjectives: responsible, friendly, organised, hard-working, patient.';
+  else if(q.includes('What would you do')) hint = 'Use would: I would listen, help, explain, be polite, and solve the problem.';
+  else if(q.includes('reported speech')) hint = 'Use said that / told me that / suggested that...';
+  document.getElementById('instantFeedback').innerHTML = `<b>Hint:</b> ${hint}`;
+}
+
+function repeatQuestionText(){
+  document.getElementById('instantFeedback').innerHTML = `<b>Question:</b> ${questions[currentIndex]?.q || ''}`;
+}
+
+function evaluateAnswer(answer, qObj){
+  const text = normalize(answer);
+  const words = text ? text.split(' ').filter(Boolean) : [];
+  let relevance = Math.min(4, countMatches(text, qObj.intent));
+  let length = words.length >= 18 ? 4 : words.length >= 12 ? 3 : words.length >= 7 ? 2 : words.length >= 4 ? 1 : 0;
+
+  const goodStructures = ["i am", "i would", "i can", "because", "i like", "i enjoy", "i want to", "i would like", "said that", "told me", "suggested that"];
+  let grammar = Math.min(4, countMatches(text, goodStructures));
+
+  const vocabWords = ["responsible","friendly","organised","hard working","hardworking","patient","helpful","creative","polite","team","learn","customer","people","technology","sport","community"];
+  let vocab = Math.min(4, countMatches(text, vocabWords));
+
+  let politeness = (text.includes('please') || text.includes('thank you') || text.includes('good morning') || text.includes('sorry')) ? 2 : 1;
+  if(text.includes('would')) politeness += 1;
+  if(text.includes('could')) politeness += 1;
+  if(politeness > 4) politeness = 4;
+
+  // simple error penalty
+  let penalty = 0;
+  if(words.length <= 2) penalty += 3;
+  if(/\bi good\b|\bi am agree\b|\bhe say\b|\bshe say\b/.test(text)) penalty += 1;
+
+  let score = (relevance*6) + (length*4) + (grammar*4) + (vocab*3) + (politeness*2) - penalty;
+  score = Math.max(0, Math.min(25, score));
+
+  let comments = [];
+  if(relevance < 2) comments.push('Answer the question more directly.');
+  else comments.push('Your answer is related to the question.');
+  if(length < 2) comments.push('Develop your answer more with 2 or 3 sentences.');
+  else comments.push('The length is appropriate for 4th year secondary.');
+  if(grammar < 2) comments.push('Use structures such as I am..., I can..., I would..., because...');
+  else comments.push('You used useful English structures.');
+  if(vocab < 2) comments.push('Add vocabulary about skills or jobs.');
+  else comments.push('Good use of topic vocabulary.');
+  if(qObj.q.toLowerCase().includes('reported speech')){
+    if(text.includes('said that') || text.includes('told me') || text.includes('suggested that')) comments.push('Good: you used reported speech.');
+    else comments.push('In this question you had to use reported speech: said that / told me that / suggested that.');
+  }
+
+  return {score, relevance, length, grammar, vocab, politeness, comments};
+}
+
+function submitAnswer(){
+  if(currentIndex >= questions.length) return;
+  const answer = document.getElementById('answer').value.trim();
+  if(!answer){
+    document.getElementById('instantFeedback').innerHTML = '<span class="bad"><b>Write or dictate an answer before submitting.</b></span>';
+    return;
+  }
+  const result = evaluateAnswer(answer, questions[currentIndex]);
+  totalScore += result.score;
+  answersLog.push({q: questions[currentIndex].q, a: answer, r: result});
+
+  document.getElementById('scoreNow').textContent = totalScore;
+  document.getElementById('levelNow').textContent = estimateLevel(totalScore / (answersLog.length*25) * 100);
+  document.getElementById('instantFeedback').innerHTML = `
+    <b>Evaluation for this answer: ${result.score}/25</b><br><br>
+    <span class="small">Comprehension/relevance:</span> ${result.relevance}/4<br>
+    <span class="small">Development:</span> ${result.length}/4<br>
+    <span class="small">Structures:</span> ${result.grammar}/4<br>
+    <span class="small">Vocabulary:</span> ${result.vocab}/4<br>
+    <span class="small">Politeness:</span> ${result.politeness}/4<br><br>
+    ${result.comments.join('<br>')}
+  `;
+
+  renderHistory();
+  currentIndex++;
+  document.getElementById('progressBar').style.width = `${(currentIndex/questions.length)*100}%`;
+  setTimeout(showQuestion, 400);
+}
+
+function renderHistory(){
+  const h = document.getElementById('history');
+  if(!answersLog.length){ h.textContent = 'There are no answers yet.'; return; }
+  h.innerHTML = answersLog.map((item, i)=>`
+    <div class="answerCard">
+      <b>Q${i+1}:</b> ${item.q}<br><br>
+      <b>Answer:</b> ${item.a}<br><br>
+      <b>Score:</b> ${item.r.score}/25
+    </div>
+  `).join('');
+}
+
+function estimateLevel(percent){
+  for(const band of levelBands){ if(percent >= band.min) return band.label; }
+  return '-';
+}
+
+function finishInterview(){
+  document.getElementById('submitBtn').disabled = true;
+  document.getElementById('qNum').textContent = `${questions.length} / ${questions.length}`;
+  document.getElementById('questionBox').textContent = 'Interview completed.';
+  const maxScore = questions.length * 25;
+  const percent = Math.round((totalScore / maxScore) * 100);
+  const level = estimateLevel(percent);
+  let decisionClass = 'no';
+  let decisionText = 'NOT YET - The company would not hire the candidate yet.';
+  if(percent >= 75){ decisionClass = 'yes'; decisionText = 'HIRED - The company would hire the candidate for this simple position.'; }
+  else if(percent >= 55){ decisionClass = 'maybe'; decisionText = 'MAYBE - The company sees potential, but the candidate should improve English first.'; }
+
+  const strengths = [];
+  const weak = [];
+  const avgRel = avg('relevance'), avgLen = avg('length'), avgGram = avg('grammar'), avgVocab = avg('vocab');
+  if(avgRel >= 2.5) strengths.push('understands and answers the questions'); else weak.push('answering more directly');
+  if(avgLen >= 2.5) strengths.push('develops answers with enough detail'); else weak.push('developing longer answers');
+  if(avgGram >= 2.5) strengths.push('uses useful English structures'); else weak.push('using structures like I am / I can / I would');
+  if(avgVocab >= 2.5) strengths.push('uses vocabulary about jobs and skills'); else weak.push('using more job-related vocabulary');
+
+  document.getElementById('finalDecision').innerHTML = `
+    <div class="finalDecision ${decisionClass}">${decisionText}</div>
+    <div style="margin-top:12px"><b>Final score:</b> ${totalScore}/${maxScore} (${percent}%)</div>
+    <div><b>Estimated English level for this task:</b> ${level}</div>
+    <div style="margin-top:10px"><b>Strong points:</b> ${strengths.length ? strengths.join(', ') : 'none yet'}.</div>
+    <div><b>To improve:</b> ${weak.length ? weak.join(', ') : 'keep practising to gain confidence'}.</div>
+  `;
+  document.getElementById('instantFeedback').innerHTML = 'The interview is finished. Review the answer history and the final decision.';
+}
+
+function avg(key){
+  if(!answersLog.length) return 0;
+  return answersLog.reduce((a,b)=>a+b.r[key],0)/answersLog.length;
+}
+
+function resetAll(){
+  currentIndex = 0; totalScore = 0; answersLog = [];
+  document.getElementById('qNum').textContent = '0 / 0';
+  document.getElementById('scoreNow').textContent = '0';
+  document.getElementById('levelNow').textContent = '-';
+  document.getElementById('progressBar').style.width = '0%';
+  document.getElementById('questionBox').textContent = 'Pulsa “Start interview”.';
+  document.getElementById('answer').value = '';
+  document.getElementById('history').textContent = 'There are no answers yet.';
+  document.getElementById('finalDecision').textContent = 'Complete the interview to get the final decision.';
+  document.getElementById('instantFeedback').textContent = 'Your answer evaluation will appear here.';
+  document.getElementById('submitBtn').disabled = true;
+}
+
+resetAll();
+</script>
+</body>
+</html>
